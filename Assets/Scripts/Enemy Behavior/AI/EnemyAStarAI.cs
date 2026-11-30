@@ -23,17 +23,13 @@ public class EnemyAStarAI : MonoBehaviour
     Seeker seeker;
     Rigidbody2D rb2D;
 
-    private Vector2 startingPos, newPos;
+    public Vector2 startingPos, newPos;
     [SerializeField] private Animator anim;
-
+    bool isMoving = false;
     //Variables for damaging players
     private bool IsAttacking = false;
-
-    private bool returntoStartPosition = false;
-    private bool hasStopped = false;
     private UnityEngine.Transform player;
     //All these variables can be adjusted in the inspector so each enemy type can be customised
-    [Header("Attack Settings")]
     [SerializeField] private float attackRange = 1f;
     [SerializeField] private int damage = 10;
     [SerializeField] private float attackCooldown = 1.0f; // Cooldown time between attacks
@@ -63,58 +59,43 @@ public class EnemyAStarAI : MonoBehaviour
 
     void UpdatePath()
     {
-        if (seeker == null || rb2D == null)
-            return;
 
         if (playerInRange == true)
         {
             if (seeker.IsDone())
             {
-
-                returntoStartPosition = false;
-                hasStopped = false;
-
-
-                if (anim != null)
-                {
-                    anim.SetBool("returntoStartPosition", false);
-                }
-
-                {
-                    anim.SetBool("hasStopped", false);
-                }
-
                 seeker.StartPath(rb2D.position, GameObject.FindWithTag("Player").transform.position, OnPathComplete);
                 LookAt2D(player);
-
             }
         }
-        if (seeker.IsDone() && player != null)
-        {
-            seeker.StartPath(rb2D.position, player.position, OnPathComplete);
-        }
-    
-
 
         else if (!playerInRange)
         {
-
-            returntoStartPosition = true;
-
-            if (anim != null)
-            {
-                anim.SetBool("returntoStartPosition", true);
-            }
-
             if (seeker.IsDone())
             {
-
                 seeker.StartPath(rb2D.position, startingPos, OnPathComplete);
-
             }
-
         }
 
+        if (path != null && path.IsDone())
+        {
+            if (path.vectorPath != null && path.vectorPath.Count > 0)
+            {
+                Vector2 finalPoint = path.vectorPath[path.vectorPath.Count - 1];
+
+                float distancetoEnd = Vector2.Distance(rb2D.position, finalPoint);
+                if (distancetoEnd <= nextWPDist)
+                {
+                    isMoving = false;
+                    anim.SetBool("isMoving", isMoving);
+                }   
+                    else
+                {
+                    isMoving = true;
+                    anim.SetBool("isMoving", isMoving);
+                }
+            }
+        }
     }
 
     void OnPathComplete(Pathfinding.Path p)
@@ -123,19 +104,6 @@ public class EnemyAStarAI : MonoBehaviour
         {
             path = p;
             currentWP = 0;
-
-
-            reachedEndOfPath = false;
-            hasStopped = false;
-            if (anim != null)
-            {
-                anim.SetBool("returntoStartPosition", false);
-            }
-
-            {
-                anim.SetBool("hasStopped", false);
-            }
-
         }
     }
 
@@ -216,11 +184,7 @@ public class EnemyAStarAI : MonoBehaviour
         {
             //set isAttacking true so there can  a cooldown
             IsAttacking = true;
-
-            anim.SetBool("IsAttacking", true);
-
             //animator.SetBool("IsAttacking", true);
-
 
             //access player health and use the TakeDamage function to remove amount of health
             //Damage to health is determined by Enemy by a variable in the inspector
@@ -240,36 +204,20 @@ public class EnemyAStarAI : MonoBehaviour
         //use the attack cooldown variable to determine how long before enemy can attack again
         yield return new WaitForSeconds(attackCooldown);
         IsAttacking = false;
-
-
-
-        anim.SetBool("IsAttacking", false);
-
         //animator.SetBool("IsAttacking", false);
-
     }
 
     void LookAt2D(UnityEngine.Transform Target)
     {
-
-        if (Target == null)
-            return;
-
- 
-
         //Unity has no inbuilt Lookat2D function so made one for us to use
         //Made it so can give it a different target when we call it 
 
         //Gets the direction of our target
-        var dir = (Vector2)Target.position - (Vector2)transform.position;
+        var dir = (Vector2)Target.position - (Vector2)Target.position;
         //Gets the angle of our target in Radians, that we then convert to Degrees
         var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-
 
         Quaternion newRot = Quaternion.Euler(Vector3.forward * angle);
         transform.rotation = Quaternion.Slerp(transform.rotation, newRot, 15f * Time.deltaTime);
     }
-
 }
-
-
