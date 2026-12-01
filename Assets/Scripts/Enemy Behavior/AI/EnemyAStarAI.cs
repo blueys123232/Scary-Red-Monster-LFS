@@ -13,6 +13,7 @@ public class EnemyAStarAI : MonoBehaviour
     public UnityEngine.Transform GFX;
     [SerializeField] BoxCollider2D detectRange;
 
+    [Header("Movement")]
     [SerializeField] private float speed = 10f;
     [SerializeField] private float nextWPDist = 3f;
 
@@ -23,16 +24,19 @@ public class EnemyAStarAI : MonoBehaviour
     Seeker seeker;
     Rigidbody2D rb2D;
 
-    public Vector2 startingPos, newPos;
+    private Vector2 startingPos, newPos;
+    [Header("Animator")]
     [SerializeField] private Animator anim;
     bool isMoving = false;
     //Variables for damaging players
-    private bool IsAttacking = false;
+
+    [Header("Attacking")]
     private UnityEngine.Transform player;
     //All these variables can be adjusted in the inspector so each enemy type can be customised
     [SerializeField] private float attackRange = 1f;
     [SerializeField] private int damage = 10;
     [SerializeField] private float attackCooldown = 1.0f; // Cooldown time between attacks
+    private bool IsAttacking = false;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
