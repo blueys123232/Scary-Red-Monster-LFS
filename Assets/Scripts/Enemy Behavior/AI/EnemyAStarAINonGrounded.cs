@@ -1,9 +1,11 @@
 using Pathfinding;
 using System;
 using System.Collections;
+using System.ComponentModel.Design.Serialization;
 using System.IO;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Serialization;
 using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class EnemyAStarAINonGrounded : MonoBehaviour
@@ -16,6 +18,8 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
     int currentWP = 0;
     bool reachedEndOfPath = false;
     bool playerInRange = false;
+    [SerializeField] float CNPosTime = 2f;
+    [SerializeField] float Distance;
     Seeker seeker;
     Rigidbody2D rb2D;
     public UnityEngine.Transform GFX;
@@ -35,6 +39,8 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
     private bool IsAttacking = false;
     private UnityEngine.Transform player;
 
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -45,7 +51,7 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
         player = GameObject.FindWithTag("Player").transform;
 
         InvokeRepeating("UpdatePath", 0f, .5f);
-        InvokeRepeating("changeNewPos", 0f, 5f);
+        InvokeRepeating("changeNewPos", 0f, CNPosTime);
 
         Physics2D.IgnoreCollision(GetComponent<Collider2D>(), GameObject.Find("Spikes").GetComponent<Collider2D>());
     }
@@ -70,14 +76,11 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
 
         else if (!playerInRange)
         {
-            
-
             if (seeker.IsDone())
             {
                 seeker.StartPath(rb2D.position, startingPos, OnPathComplete);
             }
         }
-
     }
 
     void OnPathComplete(Pathfinding.Path p)
@@ -112,6 +115,7 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
         if (currentWP >= path.vectorPath.Count)
         {
             reachedEndOfPath = true;
+            GetDistance();
             return;
         }
         else
@@ -119,18 +123,11 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
             reachedEndOfPath = false;
         }
 
+
         Vector2 direction = ((Vector2)path.vectorPath[currentWP] - rb2D.position).normalized;
         Vector2 force = direction * Time.deltaTime;
 
         rb2D.AddForce(force);
-
-        float distance = Vector2.Distance(rb2D.position, path.vectorPath[currentWP]);
-
-        if(distance < nextWPDist)
-        {
-            currentWP++;
-        }
-
 
         //Flip enemy depending on Direction
         //this might behave strangely with the "Non Grounded" enemies
@@ -148,6 +145,17 @@ public class EnemyAStarAINonGrounded : MonoBehaviour
         }
 
 
+    }
+
+    void GetDistance()
+    {
+        Distance = Vector2.Distance(rb2D.position, path.vectorPath[currentWP]);
+        Debug.Log(Distance + " " + nextWPDist);
+
+        if (Distance < nextWPDist)
+        {
+            currentWP++;
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

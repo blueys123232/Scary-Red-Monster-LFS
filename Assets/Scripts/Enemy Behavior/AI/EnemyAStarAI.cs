@@ -16,6 +16,7 @@ public class EnemyAStarAI : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float speed = 10f;
     [SerializeField] private float nextWPDist = 3f;
+    [SerializeField] float Distance;
 
     Pathfinding.Path path;
     int currentWP = 0;
@@ -140,14 +141,18 @@ public class EnemyAStarAI : MonoBehaviour
             reachedEndOfPath = false;
         }
 
+        //Debug.Log(path.vectorPath.Count);
+
         Vector2 direction = ((Vector2)path.vectorPath[currentWP] - rb2D.position).normalized;
         Vector2 force = direction * speed * Time.deltaTime;
 
         rb2D.AddForce(force);
 
-        float distance = Vector2.Distance(rb2D.position, path.vectorPath[currentWP]);
+        Distance = Vector2.Distance(rb2D.position, path.vectorPath[currentWP]);
 
-        if (distance < nextWPDist)
+        
+
+        if (Distance < nextWPDist)
         {
             currentWP++;
         }
